@@ -1,0 +1,131 @@
+<div class="container">
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h4 class="mb-0">User Profile</h4>
+          <div>
+            <% if current_user.admin? || @user == current_user %>
+              <%= link_to "Edit", edit_team_member_path(@user), class: "btn btn-outline-primary" %>
+            <% end %>
+            <%= link_to "Back to Team", team_members_path, class: "btn btn-secondary" %>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h5><%= @user.first_name %> <%= @user.last_name %></h5>
+              <p class="text-muted"><%= @user.email %></p>
+              
+              <hr>
+              
+              <div class="mb-3">
+                <strong>Role:</strong>
+                <span class="badge bg-<%= @user.admin? ? 'danger' : 'primary' %>">
+                  <%= @user.role&.titleize || 'User' %>
+                </span>
+              </div>
+              
+              <div class="mb-3">
+                <strong>Status:</strong>
+                <% if @user.invitation_accepted_at %>
+                  <span class="badge bg-success">Active</span>
+                <% elsif @user.invitation_sent_at %>
+                  <span class="badge bg-warning">Invitation Pending</span>
+                <% else %>
+                  <span class="badge bg-secondary">Not Invited</span>
+                <% end %>
+              </div>
+
+              <div class="mb-3">
+                <strong>Member Since:</strong> 
+                <% if @user.invitation_accepted_at %>
+                  <%= @user.invitation_accepted_at.strftime("%B %d, %Y") %>
+                <% else %>
+                  <%= @user.created_at.strftime("%B %d, %Y") %>
+                <% end %>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <h6>Activity Summary</h6>
+              <div class="mb-2">
+                <strong>Projects Assigned:</strong> <%= @user.projects.count %>
+              </div>
+              <div class="mb-2">
+                <strong>Last Sign In:</strong> 
+                <% if @user.last_sign_in_at %>
+                  <%= time_ago_in_words(@user.last_sign_in_at) %> ago
+                <% else %>
+                  Never
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- User Projects -->
+      <div class="card mt-4">
+        <div class="card-header">
+          <h5 class="mb-0">Assigned Projects</h5>
+        </div>
+        <div class="card-body">
+          <% user_projects = @user.projects.order(created_at: :desc).limit(10) %>
+          <% if user_projects.any? %>
+            <div class="list-group list-group-flush">
+              <% user_projects.each do |project| %>
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong><%= project.name %></strong>
+                    <small class="text-muted d-block">
+                      Created <%= time_ago_in_words(project.created_at) %> ago
+                    </small>
+                  </div>
+                  <span class="badge bg-<%= project.status == 'active' ? 'success' : 'secondary' %>">
+                    <%= project.status&.titleize %>
+                  </span>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted">No projects assigned yet.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h6 class="mb-0">Quick Actions</h6>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <% if current_user.admin? || @user == current_user %>
+              <%= link_to edit_team_member_path(@user), class: "btn btn-outline-primary" do %>
+                <i class="bi bi-pencil me-2"></i>Edit Profile
+              <% end %>
+            <% end %>
+            
+            <% if current_user.admin? && @user != current_user %>
+              <% if @user.invitation_sent_at && !@user.invitation_accepted_at %>
+                <%= link_to send_invitation_team_members_path(user_id: @user.id), 
+                    method: :post, class: "btn btn-outline-warning" do %>
+                  <i class="bi bi-envelope me-2"></i>Resend Invitation
+                <% end %>
+              <% end %>
+              
+              <%= link_to team_member_path(@user), method: :delete, 
+                  confirm: "Are you sure you want to remove this user?", 
+                  class: "btn btn-outline-danger" do %>
+                <i class="bi bi-trash me-2"></i>Remove User
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

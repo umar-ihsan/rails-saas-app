@@ -10,11 +10,7 @@
           <div class="row">
             <div class="col-md-12">
               <h5><%= @organization.name %></h5>
-              <% if @organization.description.present? %>
-                <p class="text-muted"><%= @organization.description %></p>
-              <% else %>
-                <p class="text-muted">No description provided.</p>
-              <% end %>
+              
               
               <hr>
               
@@ -142,7 +138,7 @@
               <i class="bi bi-credit-card me-2"></i>Billing & Plans
             <% end %>
             
-            <%= link_to users_path, class: "btn btn-outline-success" do %>
+            <%= link_to team_members_path, class: "btn btn-outline-success" do %>
               <i class="bi bi-people me-2"></i>Manage Team
             <% end %>
             

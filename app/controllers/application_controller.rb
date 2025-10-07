@@ -19,9 +19,11 @@ class ApplicationController < ActionController::Base
   end
   
   private
+
+  
   
   def set_tenant
-    if user_signed_in? && current_user.organization
+    if user_signed_in? && current_user.organizatio
       set_current_tenant(current_user.organization)
     elsif params[:organization_id]
       organization = Organization.find_by(id: params[:organization_id])
